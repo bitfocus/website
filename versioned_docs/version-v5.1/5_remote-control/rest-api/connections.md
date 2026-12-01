@@ -38,8 +38,8 @@ Returns all connections with their current status. Use query parameters to inclu
 			"updatePolicy": "stable",
 			"enabled": true,
 			"status": {
-				"category": "ok",
-				"level": "info",
+				"category": "good",
+				"level": "ok",
 				"message": "Connected"
 			},
 			"config": {},
@@ -162,8 +162,8 @@ Returns all connections grouped into the complete collection hierarchy. Array or
 				"updatePolicy": "stable",
 				"enabled": true,
 				"status": {
-					"category": "ok",
-					"level": "info",
+					"category": "good",
+					"level": "ok",
 					"message": "Connected"
 				},
 				"config": {},
@@ -253,8 +253,8 @@ Returns a single connection by ID with its configuration and current status.
 		"updatePolicy": "stable",
 		"enabled": true,
 		"status": {
-			"category": "ok",
-			"level": "info",
+			"category": "good",
+			"level": "ok",
 			"message": "Connected"
 		},
 		"config": {},
@@ -341,8 +341,8 @@ Partially update a connection. Only send the fields you want to change.
 		"updatePolicy": "stable",
 		"enabled": true,
 		"status": {
-			"category": "ok",
-			"level": "info",
+			"category": "good",
+			"level": "ok",
 			"message": "Connected"
 		},
 		"config": {},
