@@ -226,16 +226,27 @@
 }
 
 .theme-layout-navbar-right > .fontawesome-container {
-	padding: 0.45rem;
+	padding: 0.375rem;
 
 	.fontawesome {
 		display: block;
 		width: auto;
-		height: 1.125rem;
+		height: 1.5rem;
 	}
 
 	.fontawesome-text {
 		display: none;
+	}
+}
+
+/* Website only: match the colour mode toggle to the icon links beside it (its classes are CSS-module hashed) */
+.navbar__items--right [class^='toggle_'] {
+	width: 2.25rem;
+	height: 2.25rem;
+
+	svg {
+		width: 1.625rem;
+		height: 1.625rem;
 	}
 }
 
