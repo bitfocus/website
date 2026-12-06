@@ -1,7 +1,7 @@
 ---
 title: Rendering, Brightness and LEDs
 sidebar_label: Rendering
-sidebar_position: 15
+sidebar_position: 16
 description: Drawing what Companion pushes, plus brightness and clearing the display.
 ---
 

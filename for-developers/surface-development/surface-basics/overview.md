@@ -36,6 +36,11 @@ export const plugin: SurfacePlugin<MyDeviceInfo> = {
     // Tear down anything created in init().
   },
 
+  // The models of surface you support, whether or not one is connected — see Models & Appearance.
+  async getSurfaceModels(context) {
+    return []
+  },
+
   // Tell Companion which connected devices are yours — see Discovery.
   checkSupportsHidDevice(device) {
     return null
@@ -51,12 +56,14 @@ export const plugin: SurfacePlugin<MyDeviceInfo> = {
 See the [generated API reference](https://bitfocus.github.io/companion-surface-api/) for the full,
 always-current interface and its types.
 
-## The two halves of a plugin
+## The parts of a plugin
 
-1. **Discovery** — telling Companion which devices exist. The flow depends on how your hardware
+1. **Models**: telling Companion every kind of device you support, and what each one looks like,
+   via `getSurfaceModels()`. See [Models & Appearance](./models-and-appearance.md).
+2. **Discovery** — telling Companion which devices exist. The flow depends on how your hardware
    connects; the common ones (USB HID and remote/network) are covered in
    [Discovery](./discovery.md), the rest in [Custom Discovery](../surface-advanced/custom-discovery.md).
-2. **The surface instance** — once Companion decides to use a device it calls `openSurface()`,
+3. **The surface instance** — once Companion decides to use a device it calls `openSurface()`,
    which returns the live [surface instance](./the-surface-instance.md) plus a description of the
    device's [layout](./layout.md), brightness support, [pincode handling](./locking-and-pincode.md)
    and [config fields](./input.md).

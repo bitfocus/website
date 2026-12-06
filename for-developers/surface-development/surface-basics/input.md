@@ -1,7 +1,7 @@
 ---
 title: Reporting Input and Variables
 sidebar_label: Input & Variables
-sidebar_position: 16
+sidebar_position: 17
 description: Sending button, encoder and other input back to Companion via SurfaceContext.
 ---
 
@@ -59,7 +59,9 @@ Buttons aside, surfaces often have non-button values to exchange — a T-bar pos
 level, or LEDs next to a control. These are modelled as **transfer variables**, declared in
 `registerProps.transferVariables`. Values the surface produces are sent with
 `context.sendVariableValue(name, value)`; values the surface consumes arrive via your instance's
-`onVariableValue(name, value)` method. See the
+`onVariableValue(name, value)` method. Values are typed as `JsonValue | undefined` (since
+`@companion-surface/base` v1.5), so check the type of what you receive, and handle `undefined`
+for a value that isn't currently set. See the
 [generated reference](https://bitfocus.github.io/companion-surface-api/) for the exact direction
 semantics of `input` vs `output` variables.
 
@@ -75,9 +77,58 @@ How these show up for the user is worth knowing:
 If your surface needs user configuration, define `configFields` in `registerProps` using the
 standard Companion input field types (`textinput`, `dropdown`, `number`, `checkbox`,
 `static-text`). Companion renders them and calls your instance's `updateConfig(config)` when they
-change. These are the same field definitions used by connection modules — see
+change, passing the values as a `JsonObject`. These are the same field definitions used by connection modules — see
 [Input Field Types](../../module-development/connection-basics/input-field-types.md) for the field
 shapes (note surfaces support a subset).
 
 For a worked example of translating raw HID input into Companion events, see the
 [Elgato Stream Deck module](https://github.com/bitfocus/companion-surface-elgato-stream-deck).
+
+## Feedback on presses {#control-events}
+
+When the user presses a control, only Companion knows whether that press actually did anything.
+Your surface can ask to be told, so it can confirm the press to the user: a haptic click on a
+Loupedeck, or a flash of the key on an X-keys. This requires `@companion-surface/base` v1.5; see the
+[changelog](../api-changes/v1.5.md#control-events).
+
+It is optional, and not useful for most surfaces. To opt in, list the events your surface can show in `controlEvents` in
+[`registerProps`](./the-surface-instance.md), and implement `controlEvent` on your
+`SurfaceInstance`:
+
+```typescript
+import type { ControlId, SurfaceControlEvent } from '@companion-surface/base'
+
+// in openSurface()
+registerProps: {
+  // ...
+  controlEvents: ['press', 'hold'],
+}
+
+// in your SurfaceInstance
+async controlEvent(controlId: ControlId, event: SurfaceControlEvent): Promise<void> {
+  switch (event) {
+    case 'press':
+      // e.g. a short haptic click
+      break
+    case 'hold':
+      // e.g. a longer buzz, or a flash of the key
+      break
+    // Ignore anything unrecognised, more events may be added in future
+  }
+}
+```
+
+There are two events so far:
+
+- **`press`**: a press of the control ran an action group, either on press or on release.
+- **`hold`**: an action group set to run while the control is held has fired, and the control is
+  still held.
+
+How you show an event is up to you. If your hardware can only give feedback for the whole device,
+ignore the `controlId`. Only the events you list are sent; omitting `controlEvents` or leaving it
+empty means none are. If you list any events, you must also implement `controlEvent`.
+
+Events are best-effort. Companion doesn't wait for `controlEvent` to finish or retry it, and any
+error it throws is logged. No events are sent before the surface is ready, while it is
+[locked](./locking-and-pincode.md), or after it is closed. Users choose which action groups send
+events with the **Surface cue** setting on each group.

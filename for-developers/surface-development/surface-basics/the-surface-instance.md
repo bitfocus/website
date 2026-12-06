@@ -19,6 +19,10 @@ to talk back to Companion. It returns two things:
 - **`registerProps`** — a description of the device's capabilities: its [layout](./layout.md),
   whether it supports brightness, its [pincode map](./locking-and-pincode.md), any
   [config fields](./input.md) and transfer variables, and an optional user-facing `location`.
+  It also carries a `surfaceAppearance` describing the device's physical face and a `modelId` naming
+  which of your declared models it is (see [Models & Appearance](./models-and-appearance.md); both
+  may be `null`), and an optional list of [`controlEvents`](./input.md#control-events) the surface
+  can show.
 
 ```typescript
 async openSurface(surfaceId, pluginInfo, context) {
@@ -31,6 +35,8 @@ async openSurface(surfaceId, pluginInfo, context) {
 			pincodeMap: { type: 'single-page', /* … */ }, // see Locking & Pincode
 			location: null,
 			configFields: null,
+			surfaceAppearance: null, // see Models & Appearance
+			modelId: null,
 		},
 	}
 }
@@ -56,8 +62,9 @@ it implements the lifecycle and operation methods Companion calls:
 - **`close()`** — clean up and disconnect. Stop any timers and release handles here.
 - Optional: **`updateConfig(config)`**, **`onVariableValue(name, value)`** (see
   [Input & variables](./input.md)), **`showLockedStatus(...)`** (see
-  [Locking & pincode](./locking-and-pincode.md)) and **`checkForFirmwareUpdates(...)`** (see
-  [Firmware updates](../surface-advanced/firmware-updates.md)).
+  [Locking & pincode](./locking-and-pincode.md)), **`checkForFirmwareUpdates(...)`** (see
+  [Firmware updates](../surface-advanced/firmware-updates.md)) and **`controlEvent(controlId, event)`**
+  (see [Feedback on presses](./input.md#control-events)).
 
 ## Disconnecting
 

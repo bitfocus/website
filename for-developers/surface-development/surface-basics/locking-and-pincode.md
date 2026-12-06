@@ -1,7 +1,7 @@
 ---
 title: Locking and Pincode Entry
 sidebar_label: Locking & Pincode
-sidebar_position: 17
+sidebar_position: 18
 description: Declaring a pincode map and handling the locked state.
 ---
 

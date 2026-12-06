@@ -81,3 +81,11 @@ The full schema (including pixel formats and style options) is in the
 [generated reference](https://bitfocus.github.io/companion-surface-api/). For a device that
 describes several different models, see the
 [Elgato Stream Deck module](https://github.com/bitfocus/companion-surface-elgato-stream-deck).
+
+## Appearance
+
+The layout only places controls on a grid. To describe what the device physically looks like (its
+proportions, colour, artwork and the real position and shape of each control), return a
+`surfaceAppearance` alongside the layout. You can also declare every model your plugin supports up
+front, each with its own layout, so users can set up a surface before it is connected. Both are
+covered in [Models & Appearance](./models-and-appearance.md).

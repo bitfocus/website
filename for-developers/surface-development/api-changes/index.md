@@ -18,6 +18,7 @@ the version matching the oldest Companion you want to support.
 | ------------------------- | --------- |
 | v1.3                      | v4.3+     |
 | v1.4                      | v5.1+     |
+| v1.5                      | v5.2+     |
 
 ## Before v1.4
 
