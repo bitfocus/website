@@ -14,7 +14,7 @@ Occasionally you will need to rename a module, perhaps for example, to make the 
 
 3. Some additional changes need to be made. This might be done for you, or might be left for you to do:
    - Update the `name` and any urls in the `package.json`
-   - Update the `name` and related fields in `companion/manifest.json`
+   - Update the `id`, `name` and related fields in `companion/manifest.json`. `name` is the [display name](../module-setup/manifest.json.md#display-name) shown to users, so make sure it still describes the module well, and that it doesn't match the new `id`
    - Add the old name to the `legacyIds` array in `companion/manifest.json`. This lets Companion know of the rename, so that existing users will be migrated across.
 
 4. Once everything is updated, you will want to publish a new version and submit that for inclusion

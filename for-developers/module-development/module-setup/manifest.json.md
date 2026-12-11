@@ -19,8 +19,10 @@ A full manifest definition is:
 
 ```json
 {
+  "$schema": "../node_modules/@companion-module/base/assets/manifest.schema.json",
+  "type": "connection",
   "id": "fake-module",
-  "name": "fake module",
+  "name": "Fake Module Widget",
   "shortname": "fake",
   "description": "Fake Module",
   "manufacturer": "Fake Module",
@@ -49,11 +51,13 @@ A full manifest definition is:
 ## Properties
 
 - `id` unique id of your module. This has to match the repository name excluding the `companion-module-`
-- `name` The display name shown for your module inside Companion when browsing and adding connections. Starting with API 2.0, Companion shows this field directly. For backwards compatibility, if `name` is left equal to `id`, Companion ignores it and instead generates a display name by combining the `manufacturer` and `products` fields. Setting a distinct `name` lets you control exactly how your module is labelled.
+- `$schema` (Optional) Path to the JSON schema, so that your editor can offer suggestions and validation.
+- `type` The type of module. This must be `connection` for modules using API 2.0 or later.
+- `name` The display name shown for your module throughout Companion. See [Display name](#display-name) below for how this is used, and what to set it to.
 - `shortname` A short name for your module. This is used as the basis for the default label Companion suggests when a user adds a connection using your module, so keep it concise.
 - `description` A short, human-readable description of your module, shown to users in the module list.
-- `manufacturer` The name of the manufacturer or brand of the product(s) your module controls. This is also used, together with `products`, to generate a display name when `name` matches `id` (see `name` above).
-- `products` An array of strings with the names of the products supported by your module. Often there is only a single product or sometimes the name of a series of products is better known than the products itself, then it is also good to give the series name. Your module will be listed with all associated product names.
+- `manufacturer` The name of the manufacturer or brand of the product(s) your module controls. This is also used, together with `products`, to generate a display name when `name` matches `id` (see [Display name](#display-name)).
+- `products` An array of strings with the names of the products supported by your module. Often there is only a single product or sometimes the name of a series of products is better known than the products itself, then it is also good to give the series name. Your module will be listed with all associated product names, and users can search by them.
 - `keywords` Keywords to allow users to more easily find your module by searching, please do not repeat the manufacturer or product names here.
 - `version` Version of your module. This should be left as `0.0.0`, the build process populates with the value in your `package.json`
 - `license` License the packaged module is distributed under. Supported values are `MIT` (recommended), `GPL-2.0-only` and `GPL-3.0-only`. This is distinct from the `license` in your `package.json`, which is the license of your own source and must be `MIT`. See [Licensing a Companion Module](../module-lifecycle/licensing.md) for the full rules.
@@ -69,3 +73,30 @@ The runtime block is defined as:
 - `api` This must be `nodejs-ipc`. It defines the protocol used between your module and Companion. In the future more options will be possible, to allow for other languages.
 - `apiVersion` This should be left as `0.0.0`, the build process populates with the correct value
 - `entrypoint` The main JavaScript file for your module. This is what companion will execute to start your module.
+
+## Display name
+
+The display name is how your module is labelled throughout Companion: in the list when adding a connection, in the connections list, and in the header of the connection edit panel.
+
+Companion chooses it as follows:
+
+- If your module uses API 2.0 or later (`"type": "connection"`) and `name` is **different** from `id`, `name` is used as-is.
+- Otherwise, Companion generates a display name from `manufacturer` and `products`, in the form `Manufacturer: Product A; Product B`. If `products` is empty, just the `manufacturer` is used.
+
+The fallback is there for backwards compatibility: for many years `name` was expected to match `id`, so most existing modules still have it set that way. Modules using API 1.x always use the generated name, whatever `name` is set to. Companion versions before 4.3.4 also always use the generated name.
+
+The generated name works well for a module with one or two products, but gets long and repetitive when a module supports many devices. Setting `name` gives you control over this, and we recommend that all modules do so.
+
+When choosing a display name:
+
+- Make it human readable, with normal capitalisation and spacing, e.g. `Blackmagic Design ATEM` rather than `bmd-atem`.
+- Include the manufacturer, followed by the product, product family or protocol the module controls.
+- Keep it short. There is no need to list every supported model; those belong in `products`, which are still searchable and shown alongside the name.
+- Don't include words such as "Companion" or "module".
+- Make sure it is not identical to `id`, otherwise it will be ignored.
+
+The `manufacturer` and `products` fields are still used for searching, so keep them accurate even once you have set a display name.
+
+:::note
+In a future API version, setting a proper `name` may become required.
+:::
