@@ -1,6 +1,6 @@
 ---
 title: Image Library
-sidebar_position: 3
+sidebar_position: 4
 description: REST API endpoints for Image Library
 ---
 
