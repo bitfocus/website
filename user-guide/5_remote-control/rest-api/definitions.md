@@ -28,13 +28,7 @@ Returns the actions that can be added to a button, of every connection, with the
 			"id": "program",
 			"label": "Set input on Program",
 			"description": null,
-			"options": [
-				{
-					"id": "input",
-					"type": "dropdown",
-					"label": "Input"
-				}
-			],
+			"options": [null],
 			"canLearnOptionValues": false,
 			"returnsValue": false
 		}
@@ -91,13 +85,7 @@ Returns the actions of one connection that can be added to a button, with their 
 			"id": "program",
 			"label": "Set input on Program",
 			"description": null,
-			"options": [
-				{
-					"id": "input",
-					"type": "dropdown",
-					"label": "Input"
-				}
-			],
+			"options": [null],
 			"canLearnOptionValues": false,
 			"returnsValue": false
 		}
@@ -154,13 +142,7 @@ Returns an action definition with its option fields. A connection only reports i
 		"id": "program",
 		"label": "Set input on Program",
 		"description": null,
-		"options": [
-			{
-				"id": "input",
-				"type": "dropdown",
-				"label": "Input"
-			}
-		],
+		"options": [null],
 		"canLearnOptionValues": false,
 		"returnsValue": false
 	}
@@ -205,13 +187,7 @@ Returns the feedbacks that can be added to a button, of every connection, with t
 			"id": "tally_program",
 			"label": "Input is on Program",
 			"description": null,
-			"options": [
-				{
-					"id": "input",
-					"type": "dropdown",
-					"label": "Input"
-				}
-			],
+			"options": [null],
 			"canLearnOptionValues": false,
 			"feedbackType": "boolean",
 			"supportsInvert": false,
@@ -272,13 +248,7 @@ Returns the feedbacks of one connection that can be added to a button, with thei
 			"id": "tally_program",
 			"label": "Input is on Program",
 			"description": null,
-			"options": [
-				{
-					"id": "input",
-					"type": "dropdown",
-					"label": "Input"
-				}
-			],
+			"options": [null],
 			"canLearnOptionValues": false,
 			"feedbackType": "boolean",
 			"supportsInvert": false,
@@ -339,13 +309,7 @@ Returns a feedback definition with its option fields. A connection only reports 
 		"id": "tally_program",
 		"label": "Input is on Program",
 		"description": null,
-		"options": [
-			{
-				"id": "input",
-				"type": "dropdown",
-				"label": "Input"
-			}
-		],
+		"options": [null],
 		"canLearnOptionValues": false,
 		"feedbackType": "boolean",
 		"supportsInvert": false,
@@ -399,13 +363,7 @@ Returns the element types a button style can contain, of every connection, with 
 				{
 					"id": "content",
 					"label": "Content",
-					"fields": [
-						{
-							"id": "input",
-							"type": "dropdown",
-							"label": "Input"
-						}
-					]
+					"fields": [null]
 				}
 			]
 		}
@@ -466,13 +424,7 @@ Returns the element types of one connection, with the fields of their properties
 				{
 					"id": "content",
 					"label": "Content",
-					"fields": [
-						{
-							"id": "input",
-							"type": "dropdown",
-							"label": "Input"
-						}
-					]
+					"fields": [null]
 				}
 			]
 		}
@@ -533,13 +485,7 @@ Returns one element type with the fields of its properties. A built-in type is `
 			{
 				"id": "content",
 				"label": "Content",
-				"fields": [
-					{
-						"id": "input",
-						"type": "dropdown",
-						"label": "Input"
-					}
-				]
+				"fields": [null]
 			}
 		]
 	}
