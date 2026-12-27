@@ -128,7 +128,7 @@ function convert_bonjour_device(context, props) {
 :::warning
 The value is a snapshot of the service from when the user selected it. Companion does not update it if the device changes, so don't read live state from it.
 
-Connect using `host` and `port`. Don't resolve the `fqdn` or `hostname` yourself: mDNS doesn't work on every network, so a lookup when connecting can fail where the saved address works.
+Connect using `host` and `port`. Don't resolve the `fqdn` or `hostname` yourself: mDNS doesn't work on every network, so a lookup when connecting will often fail where the saved address works.
 :::
 
 ### Identity and labels
