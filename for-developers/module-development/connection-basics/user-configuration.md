@@ -83,7 +83,7 @@ getConfigFields(): SomeCompanionConfigField[] {
 
 Companion calls this when the configuration panel is opened for your module, so that it can present the correct fields to the user.
 
-This method is still supported, but is deprecated since API 2.3. To switch, move the array it returns into the `ConfigFields` export, and remove the method. If your module was returning different fields depending on the config or the state of the device, look at [dynamic dropdowns](../connection-advanced/config-panel.md#dynamic-dropdowns) or [`isVisibleExpression`](./input-field-types.md#controlling-field-visibility) instead.
+This method continues to work, so there is no rush to change. It is deprecated since API 2.3 though, and we recommend switching to the `ConfigFields` export when you next work on your module, which also lets you use the newer config features. To switch, move the array it returns into the `ConfigFields` export, and remove the method. If your module was returning different fields depending on the config or the state of the device, look at [dynamic dropdowns](../connection-advanced/config-panel.md#dynamic-dropdowns) or [`isVisibleExpression`](./input-field-types.md#controlling-field-visibility) instead.
 
 :::note
 Since API 2.3, `getConfigFields()` is optional in the TypeScript types. If your module calls `this.getConfigFields()` itself, it will now get a 'possibly undefined' error. That call never had any effect on Companion, so can be removed.

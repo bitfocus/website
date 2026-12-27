@@ -123,8 +123,8 @@ This is the last method that is called for your module when it is no longer need
 
 ### `getConfigFields(): SomeCompanionConfigField[]`
 
-:::warning
-Deprecated since [API 2.3](../api-changes/v2.3.md). Use the [`ConfigFields` export](./user-configuration.md#the-configfields-export-api-23) instead. If your module has both, this method is ignored.
+:::note
+Deprecated since [API 2.3](../api-changes/v2.3.md), but it continues to work. We recommend switching to the [`ConfigFields` export](./user-configuration.md#the-configfields-export-api-23) when you next work on your module. If your module has both, this method is ignored.
 :::
 
 This is called whenever the user goes to edit [the user-configuration](./user-configuration.md).
