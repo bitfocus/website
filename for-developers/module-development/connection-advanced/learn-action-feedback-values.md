@@ -77,4 +77,4 @@ learn: (event) => {
 - [Actions](../connection-basics/actions.md)
 - [Feedbacks](../connection-basics/feedbacks.md)
 
-You can also see the full API specification for [actions](https://bitfocus.github.io/companion-module-base/interfaces/CompanionActionDefinition.html#learn) and [feedbacks](https://bitfocus.github.io/companion-module-base/interfaces/CompanionBooleanFeedbackDefinition.html#learn).
+You can also see the full API specification for [actions](https://bitfocus.github.io/companion-module-base/types/CompanionActionDefinition.html#learn) and [feedbacks](https://bitfocus.github.io/companion-module-base/interfaces/CompanionBooleanFeedbackDefinition.html#learn).

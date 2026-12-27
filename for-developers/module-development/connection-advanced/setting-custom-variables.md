@@ -15,7 +15,7 @@ Consider instead using [value feedbacks](../connection-basics/feedbacks.md#feedb
 
 Sometimes, an action can produce a bit of data that the user may want to do something with. In these cases, it doesn't make sense to write it to a variable from your module, as another action on the same button could overwrite it too soon.
 
-Instead, you can output to a custom-variable. To do so, you can add an input field of type ['custom-variable'](https://bitfocus.github.io/companion-module-base/interfaces/CompanionInputFieldCustomVariable.html). The options to this are automatically populated for you.
+Instead, you can output to a custom-variable. To do so, you can add an input field of type ['custom-variable'](https://bitfocus.github.io/companion-module-base/types/CompanionInputFieldCustomVariable.html). The options to this are automatically populated for you.
 
 Then inside your action callback, you can do a call like `this.setCustomVariableValue(action.options.result, 'Your value')` to set the value.
 

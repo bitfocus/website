@@ -7,7 +7,7 @@ description: Specification of the Companion manifest file
 
 Starting with Companion 3.0, Companion looks at the `companion/manifest.json` file for module information (before 3.0 it looked at `package.json`) This provides a companion specific and programming language agnostic manifest about your module. In the future this will allow us to do more powerful things!
 
-Read the [auto-generated documentation for manifest.json](https://bitfocus.github.io/companion-module-base/interfaces/ModuleManifest.html) for more details.
+Read the [auto-generated documentation for manifest.json](https://bitfocus.github.io/companion-module-base/types/ModuleManifest.html) for more details.
 
 Tip: At any point you can validate your `manifest.json` by running `yarn companion-module-check`.
 

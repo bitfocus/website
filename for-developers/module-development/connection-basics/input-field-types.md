@@ -45,24 +45,32 @@ When defining actions, feedbacks and module config definitions, the object inclu
 
 All the types are described in the auto-generated [api documentation](https://bitfocus.github.io/companion-module-base/), linked below. Unfortunately it is only possible to view the documentation for the latest version of `@companion-module/base`, but we do our best to clarify when things were added inside the documentation.
 
-There are some [common properties](https://bitfocus.github.io/companion-module-base/interfaces/CompanionInputFieldBase.html) across every type of input. Each type can also take additional properties as documented:
+There are some [common properties](https://bitfocus.github.io/companion-module-base/types/CompanionInputFieldBase.html) across every type of input. Each type can also take additional properties as documented:
 
-- [Static Text](https://bitfocus.github.io/companion-module-base/interfaces/CompanionInputFieldStaticText.html) `type: 'static-text'`
-- [Text](https://bitfocus.github.io/companion-module-base/interfaces/CompanionInputFieldTextInput.html) `type: 'textinput'`
-- [Color Picker](https://bitfocus.github.io/companion-module-base/interfaces/CompanionInputFieldColor.html) `type: 'colorpicker'`
-- [Dropdown](https://bitfocus.github.io/companion-module-base/interfaces/CompanionInputFieldDropdown.html) `type: 'dropdown'`
-- [Multi Dropdown](https://bitfocus.github.io/companion-module-base/interfaces/CompanionInputFieldMultiDropdown.html) `type: 'multidropdown'`
-- [Checkbox](https://bitfocus.github.io/companion-module-base/interfaces/CompanionInputFieldCheckbox.html) `type: 'checkbox'`
-- [Number](https://bitfocus.github.io/companion-module-base/interfaces/CompanionInputFieldNumber.html) `type: 'number'`
+- [Static Text](https://bitfocus.github.io/companion-module-base/types/CompanionInputFieldStaticText.html) `type: 'static-text'`
+- [Text](https://bitfocus.github.io/companion-module-base/types/CompanionInputFieldTextInput.html) `type: 'textinput'`
+- [Color Picker](https://bitfocus.github.io/companion-module-base/types/CompanionInputFieldColor.html) `type: 'colorpicker'`
+- [Dropdown](https://bitfocus.github.io/companion-module-base/types/CompanionInputFieldDropdown.html) `type: 'dropdown'`
+- [Multi Dropdown](https://bitfocus.github.io/companion-module-base/types/CompanionInputFieldMultiDropdown.html) `type: 'multidropdown'`
+- [Checkbox](https://bitfocus.github.io/companion-module-base/types/CompanionInputFieldCheckbox.html) `type: 'checkbox'`
+- [Number](https://bitfocus.github.io/companion-module-base/types/CompanionInputFieldNumber.html) `type: 'number'`
 
 Actions also accept:
 
-- [Custom Variable](https://bitfocus.github.io/companion-module-base/interfaces/CompanionInputFieldCustomVariable.html) `type: 'custom-variable'`
+- [Custom Variable](https://bitfocus.github.io/companion-module-base/types/CompanionInputFieldCustomVariable.html) `type: 'custom-variable'`
 
 User-Config options also accept:
 
-- [Bonjour Device](https://bitfocus.github.io/companion-module-base/interfaces/CompanionInputFieldBonjourDevice.html) `type: 'bonjour-device'`
-- [Input Field Secret](https://bitfocus.github.io/companion-module-base/interfaces/CompanionInputFieldSecret.html) `type: 'secret-text'`
+- [Bonjour Device](https://bitfocus.github.io/companion-module-base/types/CompanionConfigFieldBonjourDevice.html) `type: 'bonjour-device'`, see [Bonjour Device Discovery](../connection-advanced/bonjour-device-discovery.md)
+- [Secret Text](https://bitfocus.github.io/companion-module-base/types/CompanionConfigFieldSecret.html) `type: 'secret-text'`
+- [TLS Trust](https://bitfocus.github.io/companion-module-base/types/CompanionConfigFieldTlsTrust.html) `type: 'tls-trust'` (API 2.3+), see [TLS certificates](./tls-certificates.md)
+- [Button](https://bitfocus.github.io/companion-module-base/types/CompanionConfigFieldButton.html) `type: 'button'` (API 2.3+), see [the config panel](../connection-advanced/config-panel.md#buttons)
+
+The `tls-trust` and `button` fields need the config fields to be defined with the [`ConfigFields` export](./user-configuration.md#the-configfields-export-api-23).
+
+Since [API 2.3](../api-changes/v2.3.md), the user-config fields have their own types, such as [`CompanionConfigFieldDropdown`](https://bitfocus.github.io/companion-module-base/types/CompanionConfigFieldDropdown.html), which describe exactly what is accepted there. Config `dropdown` and `multidropdown` fields can also set `dynamicChoices`, to have their choices [provided while the config panel is open](../connection-advanced/config-panel.md#dynamic-dropdowns).
+
+Since [API 2.3](../api-changes/v2.3.md), [preset local variables](./presets.md#preset-variables) can also define an input field, from `textinput`, `dropdown`, `multidropdown`, `number`, `checkbox` and `colorpicker`. These have no `id` or `default`.
 
 ## Validating text inputs
 
@@ -154,12 +162,14 @@ Before API 1.12, conditional field visibility was achieved with a function-based
 
 ## Further Readings
 
-It is possible that there are some new field types not linked to in the list above. You can discover these in the 'Hierarchy' section of [the `CompanionInputFieldBase` doc page](https://bitfocus.github.io/companion-module-base/interfaces/CompanionInputFieldBase.html), or for the specific uses: Here's a starting point for [action input fields](https://bitfocus.github.io/companion-module-base/types/SomeCompanionActionInputField.html), for [feedback input fields](https://bitfocus.github.io/companion-module-base/types/SomeCompanionFeedbackInputField.html) and for [user-config input fields](https://bitfocus.github.io/companion-module-base/types/SomeCompanionConfigField.html)
+It is possible that there are some new field types not linked to in the list above. For the full list for each use, here's a starting point for [action input fields](https://bitfocus.github.io/companion-module-base/types/SomeCompanionActionInputField.html), for [feedback input fields](https://bitfocus.github.io/companion-module-base/types/SomeCompanionFeedbackInputField.html) and for [user-config input fields](https://bitfocus.github.io/companion-module-base/types/SomeCompanionConfigField.html)
 
 ### Topics mentioned here:
 
 - [Actions](./actions.md)
 - [Feedbacks](./feedbacks.md)
 - [User-config](./user-configuration.md)
+- [TLS certificates](./tls-certificates.md)
+- [The config panel](../connection-advanced/config-panel.md)
 - [Bonjour Device Discovery](../connection-advanced/bonjour-device-discovery.md)
 - [Custom Variables](../connection-advanced/setting-custom-variables.md)

@@ -23,6 +23,7 @@ export default class MyModule extends InstanceBase {
 }
 
 export const UpgradeScripts = [...] // If you have any upgrade scripts
+export const ConfigFields = [...] // Your config fields (API 2.3+)
 ```
 
 Or for commonjs:
@@ -33,7 +34,10 @@ module.exports = class MyModule extends InstanceBase {
 }
 
 module.exports.UpgradeScripts = [...] // If you have any upgrade scripts
+module.exports.ConfigFields = [...] // Your config fields (API 2.3+)
 ```
+
+Since [API 2.3](../api-changes/v2.3.md), the [config fields](./user-configuration.md#the-configfields-export-api-23) are also exported here. Before API 2.3, they are returned from the [`getConfigFields()`](#getconfigfields-somecompanionconfigfield) method instead.
 
 :::tip
 In API 1.x, this was achieved by a call to `runEntrypoint(ModuleInstance, UpgradeScripts)`. This is no longer supported and will need to be updated
@@ -119,6 +123,10 @@ This is the last method that is called for your module when it is no longer need
 
 ### `getConfigFields(): SomeCompanionConfigField[]`
 
+:::note
+Deprecated since [API 2.3](../api-changes/v2.3.md), but it continues to work. We recommend switching to the [`ConfigFields` export](./user-configuration.md#the-configfields-export-api-23) when you next work on your module. If your module has both, this method is ignored.
+:::
+
 This is called whenever the user goes to edit [the user-configuration](./user-configuration.md).
 
 The return object of this method is an array of input-field definitions for both the `TConfig` object and the
@@ -132,6 +140,12 @@ if you want to store some internal state that persists between sessions, it can 
 object and saved with a call to `saveConfig`.
 
 :::
+
+### `handleConfigPanel(ctx): void | Promise<void>`
+
+Since [API 2.3](../api-changes/v2.3.md). This is optional, and is called when the user opens the config panel for the connection, while none were already open. Use it to update some of the config fields while the panel is open, such as to show discovered devices in a dropdown.
+
+It is only called for modules which use the [`ConfigFields` export](./user-configuration.md#the-configfields-export-api-23). See [the config panel](../connection-advanced/config-panel.md) for details.
 
 ## Methods you call directly
 
@@ -148,6 +162,10 @@ This will write a message to the Companion log from your module
 Call this to update the connected-status of your module. (Updates the status of your module shown on the Connections page.)
 
 Provide one of the defined [`status` values](https://bitfocus.github.io/companion-module-base/enums/InstanceStatus.html) and an optional message which will be shown when hovering over it.
+
+### `reportUntrustedCertificate(fieldId: string, certificate: CompanionUntrustedCertificate | null): void`
+
+Since [API 2.3](../api-changes/v2.3.md). Report a TLS certificate which was not trusted, for the user to approve with a `tls-trust` config field. This is normally called from the `report` option of `createTlsVerifier`, see [TLS certificates](./tls-certificates.md).
 
 ### Action/Feedback/Variable/Preset definitions
 

@@ -209,10 +209,11 @@ The feedbackId should match a feedback you have defined, and the options should 
 You can also set a `localVariables` property to create some local variables on the button. These make it easier to use a value across the actions, feedbacks and style without repeating it.  
 By doing this, it becomes much easier for the user to change it if needed. This also allows for better reusing one preset within the preset structure with [the templating groups](#template-groups).
 
-There are two kinds of local variable:
+There are three kinds of local variable:
 
-- **`simple`** — a fixed value, set once at startup. Intended as a single place to define a value that is used in several places on the button. Since [API 2.2](../api-changes/v2.2.md), actions can also [store their result](#storing-action-results) into one of these.
+- **`simple`** — a fixed value, set once at startup. Intended as a single place to define a value that is used in several places on the button. Since [API 2.2](../api-changes/v2.2.md), actions can also [store their result](#storing-action-results) into one of these. Since [API 2.3](../api-changes/v2.3.md), these can also be shown to the user as [preset variables](#preset-variables).
 - **`feedback`** — new in [API 2.1](../api-changes/v2.1.md), a value driven _live_ by the result of one of your module's feedbacks. The feedback's evaluated value is exposed under the variable name, so it can be referenced from expressions anywhere on the button — without the user having to wire it up themselves. This pairs especially well with [value feedbacks](./feedbacks.md#value-feedbacks).
+- **`expression`** — new in [API 2.3](../api-changes/v2.3.md), a value which is the result of an [expression](/user-guide/beta/expressions/). The expression can reference other variables, including the other local variables of the button, and is re-evaluated when they change. Use this to compute a value once, such as some text to show, instead of repeating the expression in several places.
 
 An example of each:
 
@@ -230,6 +231,12 @@ localVariables: [
     variableName: 'current_level',
     feedbackId: 'get-level', // one of your module's feedbacks
     options: { channel: 1 },
+  },
+  {
+    // This 'expression' type is computed from other variables (API 2.3+)
+    variableType: 'expression',
+    variableName: 'level_text',
+    expression: '$(local:current_level) > 0 ? "ON AIR" : "OFF"',
   },
 ],
 ```
@@ -256,6 +263,45 @@ You can then reference these variables like normal variables elsewhere in your p
     },
   ],
 ```
+
+#### Preset variables
+
+When the user places a preset as a linked button, some of its local variables are shown in the button editor as **preset variables**, for the user to change. This includes the variable which a [template group](#template-groups) sets.
+
+Since [API 2.3](../api-changes/v2.3.md), a `simple` local variable can define an `input`, which is the field the user edits it with. Defining an `input` also makes the variable a preset variable. Without one, a variable set by a template group is shown as a plain text input.
+
+```javascript
+localVariables: [
+  {
+    variableType: 'simple',
+    variableName: 'input',
+    startupValue: 1,
+    input: {
+      type: 'dropdown',
+      label: 'Input',
+      choices: [
+        { id: 1, label: 'Camera 1' },
+        { id: 2, label: 'Camera 2' },
+      ],
+    },
+  },
+  {
+    variableType: 'simple',
+    variableName: 'preview',
+    startupValue: false,
+    input: {
+      type: 'checkbox',
+      label: 'Route to preview',
+    },
+  },
+],
+```
+
+The `input` can be a `textinput`, `dropdown`, `multidropdown`, `number`, `checkbox` or `colorpicker` field, as described on the [input fields](./input-field-types.md) page. It has no `id` or `default`, as the `variableName` and `startupValue` are used for those, and the user can't switch it to an expression.
+
+The field sets the startup value of the variable, so the `startupValue`, and any values from a template group, must be valid for it. For example, an array for a `multidropdown`.
+
+If you set a variable from a template group, you should give it an `input`, or a warning is logged.
 
 ### Using Expressions
 
