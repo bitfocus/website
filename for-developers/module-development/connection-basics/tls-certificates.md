@@ -17,7 +17,7 @@ These often have a certificate which node will reject:
 - a certificate for a different name or address than the one the user entered, such as one for a hostname while the user entered an IP address
 - an expired certificate
 
-Previously, modules would often add a checkbox to turn off certificate verification, or always set `rejectUnauthorized: false`. That accepts every certificate, so the user can't tell if they are talking to the device they expect. With a `tls-trust` field, Companion shows the user the certificate which was rejected, and they can choose to trust that certificate only. If it later changes, the user is asked again.
+Previously, modules would often add a checkbox to turn off certificate verification, or always set `rejectUnauthorized: false`. That accepts every certificate, so the user can't tell if they are talking to the device they expect. With a `tls-trust` field, Companion shows the user the certificate which was rejected, and they can choose to trust it. What is trusted is the public key of that certificate, so a certificate which is reissued with the same key is still accepted. If the device presents a certificate with a different key, which also fails normal verification, the user is asked again.
 
 A certificate which passes normal verification is always accepted, so the field costs nothing for a user who has installed a proper certificate on their device.
 
@@ -48,7 +48,7 @@ If your module has several TLS connections, to different hosts, give each one it
 Companion owns the value of this field: your module reads it, but must never write it. It is one of:
 
 - `{ mode: 'verify' }`: only accept certificates which pass normal verification. New connections start with this
-- `{ mode: 'pinned', publicKey, fingerprint, ... }`: also accept a certificate with this public key, whatever its hostname, expiry and issuer. This is set when the user trusts a certificate which was reported
+- `{ mode: 'pinned', publicKey, fingerprint, ... }`: also accept any certificate with this public key, whatever its hostname, expiry and issuer. This is set when the user trusts a certificate which was reported. The `fingerprint` of the certificate is only shown to the user, it is the `publicKey` which is checked
 - `{ mode: 'any' }`: accept any certificate. This is insecure, and is mainly for existing connections which never verified certificates, see [adding the field to an existing module](#adding-the-field-to-an-existing-module)
 
 ## Checking certificates with `createTlsVerifier`
@@ -85,10 +85,10 @@ The `connect` event, and the `Ok` status, only happen once the certificate is tr
 
 ### With `fetch`
 
-`fetch` in node is provided by [undici](https://undici.nodejs.org/). To use the verifier, create an undici `Agent` with a connector from the verifier, and pass it as the `dispatcher`:
+`fetch` in node is provided by [undici](https://undici.nodejs.org/). To use the verifier, create an undici `Agent` with a connector from the verifier, and pass it as the `dispatcher`. Import `fetch` from `undici` too, rather than using the global one, so that the `fetch` and `Agent` come from the same version of undici and their types match:
 
 ```ts
-import { Agent } from 'undici'
+import { Agent, fetch } from 'undici'
 
 const dispatcher = new Agent({ connect: verifier.undiciConnector() })
 

@@ -117,7 +117,7 @@ Respecting the signal is **optional**. If you do honour it, stop your work and t
 
 #### Execution timeout
 
-Since [API 2.3](../api-changes/v2.3.md) (Companion 5.2), an action can set `executionTimeout`, in milliseconds, to change how long its callback can run for. When it is reached, the execution is cancelled and `context.signal` is [aborted](#cancelling-work-with-the-abort-signal). The default is 5 seconds, and Companion may limit how high this can be set.
+Since [API 2.3](../api-changes/v2.3.md) (Companion 5.2), an action can set `executionTimeout`, in milliseconds, to change how long its callback can run for. When it is reached, Companion stops waiting for the callback, continues as if it threw an error, and aborts `context.signal`. The callback is not forcibly stopped, so if it ignores the [abort signal](#cancelling-work-with-the-abort-signal) it can carry on running after the following actions have started. The default is 5 seconds, and Companion may limit how high this can be set.
 
 ```ts
 {

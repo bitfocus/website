@@ -76,7 +76,7 @@ Since [API 2.3](../api-changes/v2.3.md) (Companion 5.2), a `bonjour-device` fiel
 ```js
 {
 	type: 'bonjour-device',
-	id: 'device',
+	id: 'bonjour_host',
 	label: 'Device',
 	valueFormat: 'service',
 },
@@ -104,7 +104,7 @@ Read the value with `parseBonjourDeviceValue()`, which checks its shape and give
 ```ts
 import { parseBonjourDeviceValue } from '@companion-module/base'
 
-const device = parseBonjourDeviceValue(config.device, { type: 'blackmagic', protocol: 'tcp' })
+const device = parseBonjourDeviceValue(config.bonjour_host, { type: 'blackmagic', protocol: 'tcp' })
 if (device) {
   connect(device.host, device.port)
 } else {
@@ -117,8 +117,8 @@ The second argument fills in the `type` and `protocol` for a `host:port` string,
 ```ts
 function convert_bonjour_device(context, props) {
   const config = props.config
-  if (typeof config?.device === 'string') {
-    config.device = parseBonjourDeviceValue(config.device, { type: 'blackmagic', protocol: 'tcp' })
+  if (typeof config?.bonjour_host === 'string') {
+    config.bonjour_host = parseBonjourDeviceValue(config.bonjour_host, { type: 'blackmagic', protocol: 'tcp' })
     return { updatedConfig: config, updatedSecrets: null, updatedActions: [], updatedFeedbacks: [] }
   }
   return { updatedConfig: null, updatedSecrets: null, updatedActions: [], updatedFeedbacks: [] }
@@ -141,7 +141,7 @@ With `valueFormat: 'service'`, two more properties control how the services are 
 ```js
 {
 	type: 'bonjour-device',
-	id: 'device',
+	id: 'bonjour_host',
 	label: 'Device',
 	valueFormat: 'service',
 	identityExpression: '$(service:name)',

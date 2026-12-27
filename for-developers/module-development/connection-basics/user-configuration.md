@@ -50,7 +50,7 @@ export const ConfigFields: CompanionStaticConfigFields<MyTypes> = [
 
 Or for CommonJS, `module.exports.ConfigFields = [...]`.
 
-The fields are typed against your [module types](./overview.md#typescript-generics): the `id` of a `secret-text` field must be a key of your `secrets`, and the `id` of every other field must be a key of your `config`.
+The fields are typed against your [module types](./overview.md#typescript-generics): the `id` of a `secret-text` field must be a key of your `secrets`, and the `id` of every other field which has a value must be a key of your `config`. `static-text` and `button` fields have no value, so their `id` doesn't need to be in your config.
 
 As this is a constant, the fields are the same for every connection of your module, and can't be built from the config or from the state of the device. If you need to show choices which come from the device or the network, such as a list of discovered devices, use a [dynamic dropdown](../connection-advanced/config-panel.md#dynamic-dropdowns) instead.
 
