@@ -85,10 +85,6 @@ Companion calls this when the configuration panel is opened for your module, so 
 
 This method continues to work, so there is no rush to change. It is deprecated since API 2.3 though, and we recommend switching to the `ConfigFields` export when you next work on your module, which also lets you use the newer config features. To switch, move the array it returns into the `ConfigFields` export, and remove the method. If your module was returning different fields depending on the config or the state of the device, look at [dynamic dropdowns](../connection-advanced/config-panel.md#dynamic-dropdowns) or [`isVisibleExpression`](./input-field-types.md#controlling-field-visibility) instead.
 
-:::note
-Since API 2.3, `getConfigFields()` is optional in the TypeScript types. If your module calls `this.getConfigFields()` itself, it will now get a 'possibly undefined' error. That call never had any effect on Companion, so can be removed.
-:::
-
 ## Config values: `init()`, `configUpdated()` and `saveConfig()`
 
 When your module is initialised, you will be provided a copy of the config in the [`init()`](https://bitfocus.github.io/companion-module-base/classes/InstanceBase.html#init) method, and any time the user changes the configuration, [`configUpdated()`](https://bitfocus.github.io/companion-module-base/classes/InstanceBase.html#configupdated) will be called.
