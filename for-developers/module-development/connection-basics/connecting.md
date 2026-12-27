@@ -11,6 +11,8 @@ Companion provides three helper classes to help with writing your connection log
 
 Or if the device uses HTTP, we recommend using the built-in [`fetch` API](https://nodejs.org/en/learn/getting-started/fetch).
 
+If you connect with TLS (such as HTTPS or WSS) to a device which may have a self-signed certificate, see [TLS certificates](./tls-certificates.md) (API 2.3+) for how to let the user trust it, instead of turning off certificate verification.
+
 ## TCPHelper class
 
 The TCPHelper class uses the `EventEmitter` system to provide asynchronous communications.
@@ -82,6 +84,22 @@ In general, broken TCP connections are not detectable through the event system. 
 connection is live, you may need to write a keep-alive responder that periodically sends a query to your device.
 
 :::
+
+The constructor also accepts some [options](https://bitfocus.github.io/companion-module-base/interfaces/TCPHelperOptions.html):
+
+```ts
+interface TCPHelperOptions {
+  reconnect_interval?: number // default 2000
+  reconnect?: boolean // default true
+  keepalive_delay?: number // API 2.3+
+  tls?: TlsVerifier // API 2.3+
+}
+```
+
+Since [API 2.3](../api-changes/v2.3.md):
+
+- `keepalive_delay` sets how many milliseconds the connection can be idle before the first TCP keepalive probe is sent. When unset, the default of the operating system is used, which is often 2 hours. Setting this lower can help to notice a connection which has been lost sooner.
+- `tls` connects with TLS, using a verifier from `createTlsVerifier`. See [TLS certificates](./tls-certificates.md#with-tcphelper).
 
 More details:
 

@@ -178,6 +178,13 @@ We offer a few utility scripts which you can import from `@companion-module/base
 
 - `FixupNumericOrVariablesValueToExpressions`: If you have a field which used to be a `textinput` and expected a number or variable containing a number, this will take in the wrapped value and convert it to a new wrapped value (or expression) which can be used for `number` input field
 
+## Upgrading the config
+
+Some helpers are available for common changes to the config:
+
+- `CreateTlsTrustUpgradeScript` (API 2.3+): adds a `tls-trust` field to existing connections, optionally converting an existing checkbox which turned certificate verification on or off. See [TLS certificates](./tls-certificates.md#adding-the-field-to-an-existing-module).
+- `parseBonjourDeviceValue` (API 2.3+): converts the `host:port` value of a `bonjour-device` field, for when you switch it to `valueFormat: 'service'`. See [Bonjour Device Discovery](../connection-advanced/bonjour-device-discovery.md#getting-the-whole-service-api-23).
+
 ## Boolean feedbacks
 
 If you are looking to convert 'advanced' feedbacks to 'boolean' feedbacks, we have [a guide on this process](../connection-advanced/migrating-legacy-to-boolean-feedbacks.md)
