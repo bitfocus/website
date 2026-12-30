@@ -11,24 +11,19 @@ This page documents the protocol. The intention is to only ever add non-breaking
 
 ## Companion version support
 
-This lists what versions of Companion introduced support for each API version.
+Each Companion version supports the API version shown, and every older API version. The features each API version added are listed alongside.
 
-| API Version | Companion Versions |
-| ----------- | ------------------ |
-| 1.4         | v3.0+              |
-| 1.5         | v3.2+              |
-| 1.7         | v3.4+              |
-| 1.8         | v4.0+              |
-| 1.9         | v4.2+              |
-| 1.10        | v4.3+              |
-| 1.11        | v5.0+              |
-| 1.12        | v5.0+              |
-| 1.13        | v5.1+              |
-| 1.14        | v5.1+              |
-| 1.15        | v5.2+              |
-| 1.16        | v5.2+              |
-| 1.17        | Unreleased         |
-| 1.18        | Unreleased         |
+| Companion | API  | Added                                                                                                                                                                                                                                                                                                                               |
+| --------- | ---- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| v5.2      | 1.18 | **1.18:** [Encryption](#encryption), [`CLIENT-INFO`](#describing-the-client-since-v1180), [Approval](#approval)<br />**1.17:** [Control events](#control-event-since-v1170)<br />**1.16:** [Bitmap caching](#bitmap-caching-since-v1160), JSON variable values<br />**1.15:** [Surface appearance](#surface-appearance-since-v1150) |
+| v5.1      | 1.14 | **1.14:** Rotary step counts (`ROTARY_AMOUNT`)<br />**1.13:** [LED strips and rings](#led-strips-and-rings-since-v1130)                                                                                                                                                                                                             |
+| v5.0      | 1.12 | **1.12:** [Bitmap formats](#bitmap-formats-since-v1120)<br />**1.11:** Non-square bitmaps                                                                                                                                                                                                                                           |
+| v4.3      | 1.10 | [`CAPS`](#capabilities), [Button subscriptions](#button-subscriptions-since-v1100), `SERIAL`, config fields, page changes, firmware update info                                                                                                                                                                                     |
+| v4.2      | 1.9  | [Advanced mode](#advanced-mode-since-v190) (`LAYOUT_MANIFEST`)                                                                                                                                                                                                                                                                      |
+| v4.0      | 1.8  | Pincode lock state                                                                                                                                                                                                                                                                                                                  |
+| v3.4      | 1.7  | Variables, optional brightness                                                                                                                                                                                                                                                                                                      |
+| v3.2      | 1.5  | Bitmap sizes                                                                                                                                                                                                                                                                                                                        |
+| v3.0      | 1.4  | Text style                                                                                                                                                                                                                                                                                                                          |
 
 ## Connection
 
