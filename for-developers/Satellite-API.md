@@ -11,23 +11,19 @@ This page documents the protocol. The intention is to only ever add non-breaking
 
 ## Companion version support
 
-This lists what versions of Companion introduced support for each API version.
+Each Companion version supports the API version shown, and every older API version. The features each API version added are listed alongside.
 
-| API Version | Companion Versions |
-| ----------- | ------------------ |
-| 1.4         | v3.0+              |
-| 1.5         | v3.2+              |
-| 1.7         | v3.4+              |
-| 1.8         | v4.0+              |
-| 1.9         | v4.2+              |
-| 1.10        | v4.3+              |
-| 1.11        | v5.0+              |
-| 1.12        | v5.0+              |
-| 1.13        | v5.1+              |
-| 1.14        | v5.1+              |
-| 1.15        | v5.2+              |
-| 1.16        | v5.2+              |
-| 1.17        | Unreleased         |
+| Companion | API  | Added                                                                                                                                                                                                                                                                                                                               |
+| --------- | ---- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| v5.2      | 1.18 | **1.18:** [Encryption](#encryption), [`CLIENT-INFO`](#describing-the-client-since-v1180), [Approval](#approval)<br />**1.17:** [Control events](#control-event-since-v1170)<br />**1.16:** [Bitmap caching](#bitmap-caching-since-v1160), JSON variable values<br />**1.15:** [Surface appearance](#surface-appearance-since-v1150) |
+| v5.1      | 1.14 | **1.14:** Rotary step counts (`ROTARY_AMOUNT`)<br />**1.13:** [LED strips and rings](#led-strips-and-rings-since-v1130)                                                                                                                                                                                                             |
+| v5.0      | 1.12 | **1.12:** [Bitmap formats](#bitmap-formats-since-v1120)<br />**1.11:** Non-square bitmaps                                                                                                                                                                                                                                           |
+| v4.3      | 1.10 | [`CAPS`](#capabilities), [Button subscriptions](#button-subscriptions-since-v1100), `SERIAL`, config fields, page changes, firmware update info                                                                                                                                                                                     |
+| v4.2      | 1.9  | [Advanced mode](#advanced-mode-since-v190) (`LAYOUT_MANIFEST`)                                                                                                                                                                                                                                                                      |
+| v4.0      | 1.8  | Pincode lock state                                                                                                                                                                                                                                                                                                                  |
+| v3.4      | 1.7  | **1.7:** Variables, optional brightness<br />**1.6:** Text colour, `rgb` colours, row/column key numbers                                                                                                                                                                                                                            |
+| v3.2      | 1.5  | Bitmap sizes                                                                                                                                                                                                                                                                                                                        |
+| v3.0      | 1.4  | Text style                                                                                                                                                                                                                                                                                                                          |
 
 ## Connection
 
@@ -43,6 +39,8 @@ Note: You can send boolean values can as both true/false and 0/1, you will alway
 Upon connection you will receive `BEGIN CompanionVersion=2.2.0-d9008309-3449 ApiVersion=1.0.0` stating the build of companion you are connected to. The `CompanionVersion` field should not be relied on to be meaningful to your application, but can be presented as information to the user, or to aid debugging. You should use the `ApiVersion` field to check compatibility with companion. The number followers [semver](https://semver.org/) for versioning. We hope to keep breaking changes to a minimum, and will do so only when necessary.
 
 On servers that support it (since v1.10.0), `BEGIN` is immediately followed by a `CAPS` message declaring which optional features are available. See [Capabilities](#capabilities) below.
+
+Since v1.18.0 the connection can be encrypted. To encrypt, start it before adding any devices or subscriptions. See [Encryption](#encryption) below.
 
 ### Messages to send
 
@@ -66,6 +64,38 @@ Check the server is alive, with an arbitrary payload
 Responds with `PONG payload`  
 You must call this at an interval, we recommend every 2 seconds, this is to ensure the connection doesn't get closed from being idle.
 
+#### Starting encryption (Since v1.18.0)
+
+`ENCRYPT-START PROTOCOL=Noise_XX_25519_ChaChaPoly_BLAKE2b`
+
+Upgrade the connection to an encrypted session. See [Encryption](#encryption) for the whole flow.
+
+- `PROTOCOL` the Noise protocol to use. Must be one of the protocols listed in `ENCRYPTION` in [`CAPS`](#capabilities)
+- `MAX_MESSAGE_SIZE` (optional) the largest Noise message, in bytes, that the client accepts, from 1024 to 65535 (default 65535). Companion splits what it sends so that each message fits
+
+Companion replies `ENCRYPT-START OK`, which is the last plaintext line. Or it replies `ENCRYPT-START ERROR MESSAGE="..."` and the connection stays in plaintext, if:
+
+- encryption has already been started on this connection
+- a device or subscription has already been added on this connection
+- `PROTOCOL` is missing, or is not one of the listed protocols
+- `MAX_MESSAGE_SIZE` is not a whole number from 1024 to 65535
+
+#### Describing the client (Since v1.18.0)
+
+`CLIENT-INFO NAME="Studio desk" APP_NAME="Companion Satellite" APP_VERSION="1.12.0"`
+
+Tell Companion what the client is, so that it can be shown to the user in the list of satellite clients. Without it, the client is shown by its address.
+
+- `NAME` (optional) the name of this installation or machine, as chosen by the user
+- `APP_NAME` (optional) the name of the client application
+- `APP_VERSION` (optional) the version of the client application. Must be a [semantic version](https://semver.org/), or `dev`
+
+Each value is a quoted string of up to 100 characters. Each `CLIENT-INFO` replaces the previous one entirely, so a field which is left out is cleared.
+
+Companion replies `CLIENT-INFO OK`, or `CLIENT-INFO ERROR MESSAGE="..."` if a value is too long, has no value, or `APP_VERSION` is not valid.
+
+If you are encrypting, send it once the session is encrypted. Send it before adding any devices, so that the user can see what the client is when asked to [approve it](#approval). Check `ApiVersion` in `BEGIN` for v1.18.0 or later before sending it.
+
 ### Messages to receive
 
 No responses are expected to these unless stated below, and to do so will result in an error.
@@ -87,10 +117,100 @@ Sent by the server immediately after `BEGIN`, before any other messages. Declare
 - `BITMAP_FORMATS` (since v1.12.0) a comma-separated list of the bitmap encodings Companion can stream for button images, e.g. `rgb,png,webp`. `rgb` (raw 8-bit RGB pixel data) is always present as the universal fallback. A client opts into a compressed encoding by sending `BITMAP_FORMAT` in `ADD-DEVICE` or `ADD-SUB`; only formats listed here may be requested, and any other value falls back to `rgb`. See [Bitmap formats](#bitmap-formats-since-v1120).
 - `BITMAP_CACHE` (since v1.16.0) true/false whether the client can cache bitmaps, so that Companion sends each one once and refers to it by id until it is evicted. This is optional, and a client which ignores it works as before. See [Bitmap caching](#bitmap-caching-since-v1160).
 - `ROTARY_AMOUNT` (since v1.14.0) true/false whether the server honours a signed magnitude in the `DIRECTION` field of `KEY-ROTATE`/`SUB-ROTATE` to carry a rotation amount (a step count). When absent or false, only the direction is used and each message counts as a single step. See [Rotating an encoder](#rotating-an-encoder-since-v130).
+- `ENCRYPTION` (since v1.18.0) a comma-separated list of the ways the session may continue, most preferred first: the Noise protocols Companion accepts, and `plaintext` if the connection may stay unencrypted, e.g. `ENCRYPTION=Noise_XX_25519_ChaChaPoly_BLAKE2b,plaintext`. When `plaintext` is not listed, the user has required encryption. When the whole field is absent (servers before v1.18.0), the session can only be plaintext. Only sent in the plaintext `CAPS`. See [Encryption](#encryption).
+- `APPROVED` (since v1.18.0) true/false whether the client has been approved by the user. Only sent in the encrypted `CAPS`, which is sent after the encryption handshake. See [Approval](#approval).
 
 If the server changes the availability of an optional feature at runtime, it will close the connection. The client should reconnect and re-read the new `CAPS` message.
 
+Once a session is encrypted, `BEGIN` and `CAPS` are sent again inside it. Use the encrypted copies from then on, as only they are protected from tampering.
+
 Note: servers older than v1.10.0 do not send `CAPS`. Clients should rely solely on the `ApiVersion` from `BEGIN` to determine whether a feature exists at all; `CAPS` only needs to be checked for features that may be conditionally disabled within a version that otherwise supports them.
+
+## Encryption (Since v1.18.0) {#encryption}
+
+A client can encrypt its connection, so that nobody else on the network can read or change what it sends or receives, and so that it can be sure it is talking to the same Companion as before. Encryption uses the [Noise Protocol Framework](https://noiseprotocol.org/), with the `Noise_XX_25519_ChaChaPoly_BLAKE2b` protocol. Companion is the responder, and the client is the initiator.
+
+Encryption is optional, unless the user has turned on **Require encryption** in Companion. A client which does not encrypt keeps working as before, unless that is turned on.
+
+You will need a Noise library, such as [noise-handshake](https://github.com/holepunchto/noise-handshake) for JavaScript. The [`@companion-app/satellite-protocol`](https://github.com/bitfocus/companion/tree/main/satellite-protocol) package provides helpers for everything else (the prologue, TCP framing, fingerprints). To check your implementation before talking to Companion, [`satellite-protocol/assets/satellite-noise-vector.json`](https://github.com/bitfocus/companion/blob/main/satellite-protocol/assets/satellite-noise-vector.json) contains a complete encrypted session with fixed keys: the prologue, each handshake message, and some transport messages.
+
+### Keys and fingerprints
+
+Companion and each client have a static X25519 key pair. The client should generate its key pair once and store it, as its public key is how Companion recognises it, and how the user [approves](#approval) it. A client which generates a new key pair is treated as a new client.
+
+A key is shown to the user as its fingerprint: the SHA-256 of the 32 byte public key, as uppercase hex pairs separated by colons (e.g. `3A:7F:...:C2`). This is the same format Companion uses for TLS certificates. Companion shows its own fingerprint in its settings, and on its Satellites page.
+
+After the handshake, the client knows Companion's public key. The client should show its fingerprint to the user, and remember it for that address. If a later connection to the same address presents a different key, the client should refuse to continue, and tell the user, as something may be pretending to be Companion. The user can regenerate Companion's key, so give them a way to accept a new one, or to pin a fingerprint they have checked.
+
+Companion also announces its public key, as hex, in the `publicKey` TXT record of its `_comp-sat-tcp._tcp` and `_comp-sat-ws._tcp` mDNS announcements, so a client which finds Companion by mDNS can pin the key before connecting.
+
+### Starting an encrypted session
+
+1. Connect, and read the plaintext `BEGIN` and `CAPS`.
+2. Choose how to continue: the first entry in `ENCRYPTION` which the client supports. If the client requires encryption, it should not count `plaintext` as supported. When none are supported, the client can't use this Companion. A server older than v1.18.0 sends no `ENCRYPTION`, and only supports plaintext. A client which has remembered or pinned Companion's key for this address must not continue in plaintext, even when `ENCRYPTION` is absent or lists `plaintext`, unless the user removes that key. Otherwise someone on the network could remove `ENCRYPTION` from the plaintext `CAPS` to avoid the key check.
+3. To encrypt, send `ENCRYPT-START PROTOCOL=Noise_XX_25519_ChaChaPoly_BLAKE2b`, and wait for `ENCRYPT-START OK`. Don't send anything after `ENCRYPT-START` until the reply arrives: anything else sent in plaintext is discarded, or closes the connection.
+4. From `ENCRYPT-START OK` onwards, everything in both directions is Noise messages. Perform the Noise XX handshake, with the prologue described below. The client sends the first message (`-> e`), Companion replies (`<- e, ee, s, es`), and the client sends the last (`-> s, se`). The handshake payloads must be empty. The handshake must complete within 5 seconds of `ENCRYPT-START OK`.
+5. Companion then sends `BEGIN` and `CAPS` again, encrypted. The encrypted `CAPS` includes `APPROVED`, and does not include `ENCRYPTION`.
+6. Continue as normal, with the line protocol inside the encrypted session.
+
+If anything goes wrong once `ENCRYPT-START OK` has been sent (an invalid message, a failed decryption, the handshake timing out), Companion closes the connection without saying anything more.
+
+If the user has required encryption, a plaintext client may only send `PING`, `PONG`, `QUIT` and `ENCRYPT-START`. Anything else is answered with an error, `COMMAND-NAME ERROR MESSAGE="This Companion requires an encrypted connection. Please update your Satellite client."`, and the connection is closed.
+
+### The prologue
+
+The prologue binds the handshake to the plaintext lines that came before it, so that they can't be changed without the handshake failing. It is the UTF-8 encoding of:
+
+```
+CompanionSatellite\n<BEGIN line>\n<CAPS line>\n<ENCRYPT-START line>\n
+```
+
+Each line is exactly as it was sent or received, without its line terminator.
+
+### Framing
+
+The decrypted bytes form the same stream of lines as an unencrypted connection. A Noise message does not have to contain whole lines: a line may be split over several messages, and a message may contain several lines, so keep buffering lines across messages. Each Noise transport message carries at most `MAX_MESSAGE_SIZE - 16` bytes of the stream, the 16 bytes being its authentication tag.
+
+How each Noise message is sent depends on the transport:
+
+- **TCP**: each Noise message is preceded by its length, as a 2 byte big endian number. A length of 0 is invalid.
+- **WebSocket**: each Noise message is one binary frame. Before `ENCRYPT-START OK`, lines are sent as text frames as before. After it, a text frame closes the connection.
+
+A session is closed after 2^32 - 1 messages in either direction, so that nonces are never reused. This is unlikely to happen: at 100 messages a second it takes about 16 months. If it does, the client should reconnect and start a new session.
+
+### Example
+
+```
+< BEGIN CompanionVersion=5.3.0 ApiVersion=1.18.0
+< CAPS SUBSCRIPTIONS=1 NONSQUARE=1 BITMAP_FORMATS=rgb,png,webp ROTARY_AMOUNT=1 BITMAP_CACHE=1 ENCRYPTION=Noise_XX_25519_ChaChaPoly_BLAKE2b,plaintext
+> ENCRYPT-START PROTOCOL=Noise_XX_25519_ChaChaPoly_BLAKE2b
+< ENCRYPT-START OK
+  (the Noise XX handshake)
+< BEGIN CompanionVersion=5.3.0 ApiVersion=1.18.0  (encrypted from here on)
+< CAPS SUBSCRIPTIONS=1 NONSQUARE=1 BITMAP_FORMATS=rgb,png,webp ROTARY_AMOUNT=1 BITMAP_CACHE=1 APPROVED=1
+> CLIENT-INFO NAME="Studio desk" APP_NAME="My Satellite" APP_VERSION="1.0.0"
+< CLIENT-INFO OK
+> ADD-DEVICE DEVICEID=00000 PRODUCT_NAME="Satellite Streamdeck"
+< ADD-DEVICE OK DEVICEID=00000
+```
+
+## Approval (Since v1.18.0) {#approval}
+
+The user can choose which satellite clients may use Companion. Clients are recognised by their public key when encrypted, or by their address when not. Approval of an address follows the address rather than the device, so encryption is needed to identify a client properly.
+
+By default, an encrypted client is approved when it first connects, and remembered. The user can turn on **Require approval**, after which a client which Companion has not seen before has to be approved by the user. The user can also block a client.
+
+For a client, the states are:
+
+- **Approved**: the client works as normal. Encrypted, this is `APPROVED=1` in the encrypted `CAPS`.
+- **Waiting for approval**: the connection stays open, but `ADD-DEVICE` and `ADD-SUB` are refused with `ERROR MESSAGE="Waiting for approval in Companion"`. Companion shows the user the devices the client tried to add, to help them decide. Encrypted, this is `APPROVED=0` in the encrypted `CAPS`.
+- **Blocked**: an encrypted client is disconnected as soon as the handshake completes. An unencrypted client is sent `COMMAND-NAME ERROR MESSAGE="This satellite is blocked in Companion"` in reply to anything except `PING`, `PONG`, `QUIT` and `ENCRYPT-START`, and is disconnected.
+
+When the user approves or blocks a client, revokes its approval, or changes whether approval is required, Companion closes the affected connections. The client should reconnect, and will then be told its new state. So a client that is waiting for approval should keep its connection open, show the user that it is waiting (along with its fingerprint, so the user can compare it with the one shown in Companion), and add its devices after reconnecting once approved.
+
+Send [`CLIENT-INFO`](#describing-the-client-since-v1180) while waiting, so the user can see what is asking to be approved.
+
+An approved client may add any surface, and may subscribe to any button.
 
 ## Surfaces
 
