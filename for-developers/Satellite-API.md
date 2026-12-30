@@ -176,7 +176,7 @@ How each Noise message is sent depends on the transport:
 - **TCP**: each Noise message is preceded by its length, as a 2 byte big endian number. A length of 0 is invalid.
 - **WebSocket**: each Noise message is one binary frame. Before `ENCRYPT-START OK`, lines are sent as text frames as before. After it, a text frame closes the connection.
 
-A session is closed after 2^32 - 1 messages in either direction, so that nonces are never reused. The client should reconnect and start a new session.
+A session is closed after 2^32 - 1 messages in either direction, so that nonces are never reused. This is unlikely to happen: at 100 messages a second it takes about 16 months. If it does, the client should reconnect and start a new session.
 
 ### Example
 
