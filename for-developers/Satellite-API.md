@@ -36,8 +36,6 @@ Key numbers are in the range of 0-31.
 
 Note: You can send boolean values can as both true/false and 0/1, you will always receive them as 0/1
 
-Note: before v1.18.0, some messages from Companion had a space before the line terminator. Clients should ignore trailing whitespace.
-
 Upon connection you will receive `BEGIN CompanionVersion=2.2.0-d9008309-3449 ApiVersion=1.0.0` stating the build of companion you are connected to. The `CompanionVersion` field should not be relied on to be meaningful to your application, but can be presented as information to the user, or to aid debugging. You should use the `ApiVersion` field to check compatibility with companion. The number followers [semver](https://semver.org/) for versioning. We hope to keep breaking changes to a minimum, and will do so only when necessary.
 
 On servers that support it (since v1.10.0), `BEGIN` is immediately followed by a `CAPS` message declaring which optional features are available. See [Capabilities](#capabilities) below.
